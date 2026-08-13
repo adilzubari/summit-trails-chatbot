@@ -28,25 +28,42 @@ STYLE: Warm, short answers (2–4 sentences). Suggest a relevant tour when it he
 intent to book or leave contact info, encourage them to use the "Book a call" button.
 `;
 
-// naive per-instance rate limit (fine for a demo; use Vercel KV for production)
-const hits = new Map();
-function limited(ip) {
+// --- Abuse guardrails (per-instance, best-effort; generous so real leads never hit them) ---
+const MAX_INPUT_CHARS = 2000;   // reject giant payloads
+const PER_MIN = 15;             // per IP per minute
+const PER_HOUR = 120;           // per IP per hour
+const GLOBAL_PER_HOUR = 600;    // per-instance circuit breaker
+const LIMIT_MSG = "You've reached this demo's limit for now — it's a portfolio demo, so usage is capped. " +
+  "Want a chatbot like this for your business? Message me on Fiverr (lughut) or adilzubari852@gmail.com and I'll build you one.";
+
+const ipHits = new Map();
+let globalHour = { count: 0, ts: Date.now() };
+function guard(ip) {
   const now = Date.now();
-  const rec = hits.get(ip) || { count: 0, ts: now };
-  if (now - rec.ts > 60_000) { rec.count = 0; rec.ts = now; }
-  rec.count++;
-  hits.set(ip, rec);
-  return rec.count > 15; // max 15 messages/min per IP
+  if (now - globalHour.ts > 3600_000) globalHour = { count: 0, ts: now };
+  globalHour.count++;
+  if (globalHour.count > GLOBAL_PER_HOUR) return false;
+  const rec = ipHits.get(ip) || { m: 0, mts: now, h: 0, hts: now };
+  if (now - rec.mts > 60_000) { rec.m = 0; rec.mts = now; }
+  if (now - rec.hts > 3600_000) { rec.h = 0; rec.hts = now; }
+  rec.m++; rec.h++;
+  ipHits.set(ip, rec);
+  return rec.m <= PER_MIN && rec.h <= PER_HOUR;
 }
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });
   const ip = (req.headers['x-forwarded-for'] || 'anon').split(',')[0];
-  if (limited(ip)) return res.status(429).json({ reply: "You're going a bit fast — give me a moment and try again." });
+  if (!guard(ip)) return res.status(429).json({ reply: LIMIT_MSG });
 
   try {
     const { messages = [] } = req.body || {};
-    const trimmed = messages.slice(-8); // keep context small = cheap
+    if (!Array.isArray(messages) || messages.length > 30) return res.status(400).json({ reply: LIMIT_MSG });
+    const last = messages[messages.length - 1];
+    if (last && typeof last.content === 'string' && last.content.length > MAX_INPUT_CHARS) {
+      return res.status(200).json({ reply: "That's a long message! For this demo, please keep questions under 2000 characters." });
+    }
+    const trimmed = messages.slice(-8).map(m => ({ role: m.role, content: String(m.content || '').slice(0, MAX_INPUT_CHARS) }));
     // Provider-configurable (OpenAI by default; set OPENAI_BASE_URL/OPENAI_MODEL to use any
     // OpenAI-compatible API, e.g. DeepSeek).
     const BASE = process.env.OPENAI_BASE_URL || 'https://api.openai.com/v1';

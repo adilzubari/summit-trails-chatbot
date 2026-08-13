@@ -1,0 +1,8 @@
+{
+  "name": "summit-trails-chatbot",
+  "version": "1.0.0",
+  "description": "AI website support chatbot for a boutique tours company — grounded answers + lead capture.",
+  "type": "module",
+  "private": true,
+  "license": "MIT"
+}

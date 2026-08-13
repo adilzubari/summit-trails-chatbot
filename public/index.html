@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Summit Trails — Guided Hiking in Banff</title>
+<meta name="description" content="Boutique guided hikes in Banff. Small groups, certified guides, all gear included." />
+<style>
+  :root { --ink:#12261f; --moss:#2f6b4f; --moss-d:#245740; --sky:#eaf3ee; --sun:#e8b84b; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial; color:var(--ink); background:#fff; }
+  a { color:inherit; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+  header { display:flex; align-items:center; justify-content:space-between; padding:20px 0; }
+  .logo { font-weight:800; letter-spacing:-.02em; font-size:20px; display:flex; gap:8px; align-items:center; }
+  .logo span { color:var(--moss); }
+  nav a { margin-left:22px; text-decoration:none; font-weight:600; font-size:14px; opacity:.85; }
+  .hero { background:linear-gradient(160deg,var(--sky),#fff); border-radius:24px; padding:64px 40px; margin-top:8px;
+          background-image:linear-gradient(160deg, rgba(234,243,238,.9), rgba(255,255,255,.9)); }
+  .hero h1 { font-size:clamp(32px,5vw,54px); line-height:1.05; letter-spacing:-.03em; margin:0 0 16px; max-width:15ch; }
+  .hero p { font-size:18px; max-width:52ch; opacity:.8; margin:0 0 28px; }
+  .btn { display:inline-block; background:var(--moss); color:#fff; text-decoration:none; font-weight:700;
+         padding:14px 24px; border-radius:12px; border:0; cursor:pointer; font-size:15px; }
+  .btn.ghost { background:#fff; color:var(--moss); border:1.5px solid var(--moss); }
+  .tours { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:18px; margin:56px 0; }
+  .card { border:1px solid #e7ece9; border-radius:18px; padding:22px; }
+  .card h3 { margin:0 0 6px; font-size:18px; }
+  .card .price { color:var(--moss); font-weight:800; font-size:22px; margin:10px 0 4px; }
+  .card .meta { font-size:13px; opacity:.7; }
+  .note { background:#fff8ea; border:1px solid #f0e2bd; border-radius:14px; padding:14px 18px; font-size:14px; margin:24px 0 60px; }
+  footer { border-top:1px solid #eee; padding:28px 0 60px; font-size:13px; opacity:.7; }
+
+  /* chat widget */
+  #bubble { position:fixed; right:22px; bottom:22px; width:60px; height:60px; border-radius:50%; background:var(--moss);
+            color:#fff; border:0; cursor:pointer; box-shadow:0 10px 30px rgba(36,87,64,.4); font-size:26px; z-index:50; }
+  #panel { position:fixed; right:22px; bottom:94px; width:360px; max-width:calc(100vw - 44px); height:520px; max-height:calc(100vh - 130px);
+           background:#fff; border-radius:18px; box-shadow:0 24px 60px rgba(0,0,0,.22); display:none; flex-direction:column; overflow:hidden; z-index:50; }
+  #panel.open { display:flex; }
+  .phead { background:var(--moss); color:#fff; padding:16px 18px; font-weight:700; }
+  .phead small { display:block; font-weight:400; opacity:.85; font-size:12px; margin-top:2px; }
+  #log { flex:1; overflow-y:auto; padding:16px; display:flex; flex-direction:column; gap:10px; background:#f7faf8; }
+  .msg { max-width:82%; padding:10px 13px; border-radius:14px; font-size:14px; line-height:1.4; white-space:pre-wrap; }
+  .msg.bot { background:#fff; border:1px solid #e7ece9; align-self:flex-start; border-bottom-left-radius:4px; }
+  .msg.me { background:var(--moss); color:#fff; align-self:flex-end; border-bottom-right-radius:4px; }
+  .typing { font-size:13px; opacity:.6; align-self:flex-start; }
+  .prow { display:flex; gap:8px; padding:12px; border-top:1px solid #eee; }
+  .prow input { flex:1; border:1px solid #dfe6e2; border-radius:10px; padding:10px 12px; font-size:14px; }
+  .prow button { background:var(--moss); color:#fff; border:0; border-radius:10px; padding:0 16px; cursor:pointer; font-weight:700; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; padding:0 12px 12px; }
+  .chip { font-size:12px; border:1px solid #cfe0d7; background:#fff; border-radius:20px; padding:6px 10px; cursor:pointer; }
+  .lead { padding:12px; border-top:1px solid #eee; display:none; gap:8px; flex-direction:column; }
+  .lead.show { display:flex; }
+  .lead input { border:1px solid #dfe6e2; border-radius:10px; padding:10px 12px; font-size:14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">⛰ Summit<span>Trails</span></div>
+    <nav><a href="#tours">Tours</a><a href="#" onclick="openChat();return false;">Ask us</a></nav>
+  </header>
+
+  <section class="hero">
+    <h1>Guided hikes in Banff, done properly.</h1>
+    <p>Small groups. Certified guides. All the gear. From gentle meadow walks to full-day glacier
+       ridges — we handle the details so you just show up and climb.</p>
+    <a class="btn" href="#tours">See tours</a>
+    <button class="btn ghost" onclick="openChat()" style="margin-left:10px;">Ask the assistant</button>
+  </section>
+
+  <section id="tours" class="tours">
+    <div class="card"><h3>Sunrise Summit</h3><div class="meta">Half-day · Moderate · max 8</div><div class="price">$129</div><div class="meta">Hot breakfast at the top. Kids 12+.</div></div>
+    <div class="card"><h3>Glacier Ridge</h3><div class="meta">Full-day · Challenging · max 6</div><div class="price">$249</div><div class="meta">Crampons & helmet included. 16+.</div></div>
+    <div class="card"><h3>Family Meadow Walk</h3><div class="meta">3 hours · Easy · max 12</div><div class="price">$69</div><div class="meta">Kids under 6 free. Wildlife guide.</div></div>
+    <div class="card"><h3>Private Expedition</h3><div class="meta">Flexible · Private 1–10</div><div class="price">$600<span style="font-size:13px">/day</span></div><div class="meta">Corporate & custom routes.</div></div>
+  </section>
+
+  <div class="note">👉 <b>Demo:</b> this is a sample site. The chat bubble (bottom-right) is a live AI support
+     agent grounded on Summit Trails' tours &amp; refund policy — it answers real questions and captures leads.
+     Built by a Principal Software Engineer.</div>
+
+  <footer>Summit Trails (demo) · 210 Bear Street, Banff · This is a portfolio demonstration, not a real company.</footer>
+</div>
+
+<!-- Chat widget -->
+<button id="bubble" onclick="toggleChat()" aria-label="Open chat">💬</button>
+<div id="panel">
+  <div class="phead">Summit Trails Assistant <small>Ask about tours, prices, or our refund policy</small></div>
+  <div id="log"></div>
+  <div class="chips">
+    <span class="chip" onclick="ask('Which tour is best for first-timers?')">Best for beginners?</span>
+    <span class="chip" onclick="ask('What is your refund policy?')">Refund policy</span>
+    <span class="chip" onclick="ask('Do you allow kids?')">Kids allowed?</span>
+  </div>
+  <div class="lead" id="leadForm">
+    <input id="lName" placeholder="Your name" />
+    <input id="lEmail" placeholder="Your email" />
+    <button class="btn" onclick="submitLead()">Send — we'll follow up</button>
+  </div>
+  <div class="prow">
+    <input id="inp" placeholder="Type your question…" onkeydown="if(event.key==='Enter')send()" />
+    <button onclick="send()">Send</button>
+  </div>
+</div>
+
+<script>
+  const log = document.getElementById('log');
+  const panel = document.getElementById('panel');
+  let history = [];
+  let greeted = false;
+
+  function toggleChat(){ panel.classList.toggle('open'); if(panel.classList.contains('open')) greet(); }
+  function openChat(){ panel.classList.add('open'); greet(); }
+  function greet(){ if(greeted) return; greeted = true; addBot("Hi! I'm the Summit Trails assistant 👋 Ask me about our tours, prices, or refund policy."); }
+
+  function addMsg(text, who){ const d=document.createElement('div'); d.className='msg '+who; d.textContent=text; log.appendChild(d); log.scrollTop=log.scrollHeight; return d; }
+  function addBot(t){ addMsg(t,'bot'); }
+  function ask(q){ document.getElementById('inp').value=q; send(); }
+
+  async function send(){
+    const inp=document.getElementById('inp'); const text=inp.value.trim(); if(!text) return;
+    inp.value=''; addMsg(text,'me'); history.push({role:'user',content:text});
+    const typing=document.createElement('div'); typing.className='typing'; typing.textContent='Assistant is typing…'; log.appendChild(typing); log.scrollTop=log.scrollHeight;
+    try{
+      const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history})});
+      const data=await r.json(); typing.remove();
+      addBot(data.reply); history.push({role:'assistant',content:data.reply});
+      if(/email|follow up|connect you|the team/i.test(data.reply)) document.getElementById('leadForm').classList.add('show');
+    }catch(e){ typing.remove(); addBot("Sorry, I hit a snag. Please leave your email and the team will follow up."); document.getElementById('leadForm').classList.add('show'); }
+  }
+
+  async function submitLead(){
+    const name=document.getElementById('lName').value.trim();
+    const email=document.getElementById('lEmail').value.trim();
+    if(!email){ document.getElementById('lEmail').focus(); return; }
+    await fetch('/api/lead',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,email,message:JSON.stringify(history).slice(0,500)})});
+    document.getElementById('leadForm').classList.remove('show');
+    addBot("Thanks "+(name||'')+"! The team will reach out at "+email+" shortly. 🏔");
+  }
+</script>
+</body>
+</html>

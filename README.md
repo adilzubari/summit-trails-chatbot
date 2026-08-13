@@ -8,10 +8,10 @@ and **captures leads** straight to a Google Sheet when a visitor shows intent.
 > Built to show what a chatbot gig actually ships: not a toy, but a bot that holds up with real,
 > messy customer questions.
 
-**🔗 Live demo:** _add your Vercel URL here_
+**🔗 Live demo:** https://summit-trails-chatbot.vercel.app
 **▶ Watch (60s):** _add your Loom/YouTube link_
 
-![demo](docs/demo.gif) <!-- add a GIF of the chat in action -->
+![demo](docs/demo.png)
 
 ## What it does
 - Answers only from Summit Trails' knowledge (tours, pricing, booking, refund policy).
@@ -43,6 +43,10 @@ Set env vars in Vercel (or a local `.env`):
 The business facts live in a single system prompt in `api/chat.js`. The model is instructed to
 answer only from those facts and to defer to a human when it can't. For larger knowledge bases,
 swap this for retrieval (RAG) — see the companion repo **summit-trails-assistant**.
+
+## Work with me
+Available for AI chatbot builds on [Fiverr (lughut)](https://www.fiverr.com/lughut) ·
+adilzubari852@gmail.com · [LinkedIn](https://www.linkedin.com/in/m-adil-kamboh)
 
 ## Notes
 Summit Trails is a fictional business created for this demonstration.

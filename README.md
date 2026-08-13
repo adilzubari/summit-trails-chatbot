@@ -11,7 +11,7 @@ and **captures leads** straight to a Google Sheet when a visitor shows intent.
 **🔗 Live demo:** https://summit-trails-chatbot.vercel.app
 **▶ Watch (60s):** _add your Loom/YouTube link_
 
-![demo](docs/demo.png)
+![demo](docs/demo.gif)
 
 ## What it does
 - Answers only from Summit Trails' knowledge (tours, pricing, booking, refund policy).

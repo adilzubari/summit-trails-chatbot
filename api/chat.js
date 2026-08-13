@@ -47,21 +47,25 @@ export default async function handler(req, res) {
   try {
     const { messages = [] } = req.body || {};
     const trimmed = messages.slice(-8); // keep context small = cheap
-    const r = await fetch('https://api.openai.com/v1/chat/completions', {
+    // Provider-configurable (OpenAI by default; set OPENAI_BASE_URL/OPENAI_MODEL to use any
+    // OpenAI-compatible API, e.g. DeepSeek).
+    const BASE = process.env.OPENAI_BASE_URL || 'https://api.openai.com/v1';
+    const MODEL = process.env.OPENAI_MODEL || 'gpt-4o-mini';
+    const r = await fetch(`${BASE}/chat/completions`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
       },
       body: JSON.stringify({
-        model: 'gpt-4o-mini',
+        model: MODEL,
         max_tokens: 300,
         temperature: 0.3,
         messages: [{ role: 'system', content: KNOWLEDGE }, ...trimmed],
       }),
     });
     const data = await r.json();
-    if (!r.ok) throw new Error(data.error?.message || 'OpenAI error');
+    if (!r.ok) throw new Error(data.error?.message || 'provider error');
     res.status(200).json({ reply: data.choices[0].message.content });
   } catch (e) {
     console.error(e);
